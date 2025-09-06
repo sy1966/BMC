@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Business Model Canvas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- General Styling --- */
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 2rem;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #212529;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        /* --- Input Form Section --- */
+        .input-section {
+            width: 100%;
+            max-width: 1400px;
+            margin-bottom: 3rem;
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .input-section h2 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 2rem;
+            color: #212529;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #495057;
+        }
+
+        .input-group textarea {
+            width: 100%;
+            min-height: 150px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-family: 'Kanit', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+        }
+
+        /* --- BMC Grid Container --- */
+        .bmc-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: 2fr 1fr;
+            gap: 15px;
+            width: 100%;
+            max-width: 1400px;
+            height: 75vh;
+        }
+
+        /* --- General Block Styling --- */
+        .bmc-block {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start; /* Aligned to top */
+            align-items: center;
+            text-align: center;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        
+        .bmc-block:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .bmc-block h2 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.25rem;
+            color: #000;
+        }
+
+        .bmc-block p {
+            margin: 0;
+            font-size: 1rem;
+            color: #495057;
+        }
+
+        /* Style for the output content inside canvas blocks */
+        .output-content {
+            margin-top: 1rem;
+            width: 100%;
+            text-align: left;
+            font-size: 0.9rem;
+            color: #343a40;
+            overflow-y: auto;
+        }
+
+        .output-content ul {
+            list-style-position: inside;
+            padding-left: 0;
+            margin: 0;
+        }
+
+        .output-content li {
+            margin-bottom: 0.35rem;
+        }
+
+        /* --- Specific Block Placement in the Grid --- */
+        .kp { grid-column: 1 / 2; grid-row: 1 / 2; }
+        .ka-kr { grid-column: 2 / 3; grid-row: 1 / 2; }
+        .vp { grid-column: 3 / 4; grid-row: 1 / 2; }
+        .cr-ch { grid-column: 4 / 5; grid-row: 1 / 2; }
+        .cs { grid-column: 5 / 6; grid-row: 1 / 2; }
+        .cost { grid-column: 1 / 4; grid-row: 2 / 3; }
+        .rev { grid-column: 4 / 6; grid-row: 2 / 3; }
+
+        /* --- Handling Blocks with Sub-items --- */
+        .sub-block-container {
+            padding: 0;
+            background: none;
+            box-shadow: none;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .sub-block-container:hover { transform: none; box-shadow: none; }
+        .sub-block { width: 100%; flex-grow: 1; }
+
+        /* --- Color Palette --- */
+        .kp { background-color: #e0f2fe; }
+        .ka, .kr { background-color: #ffedd5; }
+        .vp { background-color: #dcfce7; }
+        .cr, .ch { background-color: #fee2e2; }
+        .cs { background-color: #f3e8ff; }
+        .cost, .rev { background-color: #e5e7eb; }
+        
+        /* --- Responsive Design --- */
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            .bmc-container { display: flex; flex-direction: column; height: auto; }
+            .bmc-block { min-height: 200px; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Interactive Business Model Canvas</h1>
+
+    <div class="input-section">
+        <h2>กรอกข้อมูลของคุณ</h2>
+        <p style="text-align: center; margin-top: -1.5rem; margin-bottom: 2rem;">พิมพ์ข้อมูลในช่องด้านล่าง แล้วข้อมูลจะไปแสดงในตาราง Canvas โดยอัตโนมัติ</p>
+        <div class="input-grid">
+            <div class="input-group"><label for="kp-input">1. Key Partners (พันธมิตรหลัก)</label><textarea id="kp-input" placeholder="- Supplier A&#10;- Marketing Partner B"></textarea></div>
+            <div class="input-group"><label for="ka-input">2. Key Activities (กิจกรรมหลัก)</label><textarea id="ka-input" placeholder="- Product Development&#10;- Marketing Campaigns"></textarea></div>
+            <div class="input-group"><label for="kr-input">3. Key Resources (ทรัพยากรหลัก)</label><textarea id="kr-input" placeholder="- Engineering Team&#10;- Brand & IP"></textarea></div>
+            <div class="input-group"><label for="vp-input">4. Value Propositions (คุณค่าที่ส่งมอบ)</label><textarea id="vp-input" placeholder="- Faster Service&#10;- Better Design"></textarea></div>
+            <div class="input-group"><label for="cr-input">5. Customer Relationships (ความสัมพันธ์)</label><textarea id="cr-input" placeholder="- Community Forum&#10;- 24/7 Support"></textarea></div>
+            <div class="input-group"><label for="ch-input">6. Channels (ช่องทาง)</label><textarea id="ch-input" placeholder="- Website&#10;- Social Media"></textarea></div>
+            <div class="input-group"><label for="cs-input">7. Customer Segments (กลุ่มลูกค้า)</label><textarea id="cs-input" placeholder="- Young Adults&#10;- Small Businesses"></textarea></div>
+            <div class="input-group"><label for="cost-input">8. Cost Structure (โครงสร้างต้นทุน)</label><textarea id="cost-input" placeholder="- Salaries&#10;- Hosting Costs"></textarea></div>
+            <div class="input-group"><label for="rev-input">9. Revenue Streams (แหล่งที่มาของรายได้)</label><textarea id="rev-input" placeholder="- Subscriptions&#10;- Ad Revenue"></textarea></div>
+        </div>
+    </div>
+
+    <div class="bmc-container">
+        <div class="bmc-block kp"><h2>Key Partners</h2><p>(พันธมิตรหลัก)</p><div id="kp-output" class="output-content"></div></div>
+        <div class="bmc-block sub-block-container ka-kr">
+            <div class="bmc-block sub-block ka"><h2>Key Activities</h2><p>(กิจกรรมหลัก)</p><div id="ka-output" class="output-content"></div></div>
+            <div class="bmc-block sub-block kr"><h2>Key Resources</h2><p>(ทรัพยากรหลัก)</p><div id="kr-output" class="output-content"></div></div>
+        </div>
+        <div class="bmc-block vp"><h2>Value Propositions</h2><p>(คุณค่าที่ส่งมอบ)</p><div id="vp-output" class="output-content"></div></div>
+        <div class="bmc-block sub-block-container cr-ch">
+            <div class="bmc-block sub-block cr"><h2>Customer Relationships</h2><p>(ความสัมพันธ์)</p><div id="cr-output" class="output-content"></div></div>
+            <div class="bmc-block sub-block ch"><h2>Channels</h2><p>(ช่องทาง)</p><div id="ch-output" class="output-content"></div></div>
+        </div>
+        <div class="bmc-block cs"><h2>Customer Segments</h2><p>(กลุ่มลูกค้า)</p><div id="cs-output" class="output-content"></div></div>
+        <div class="bmc-block cost"><h2>Cost Structure</h2><p>(โครงสร้างต้นทุน)</p><div id="cost-output" class="output-content"></div></div>
+        <div class="bmc-block rev"><h2>Revenue Streams</h2><p>(แหล่งที่มาของรายได้)</p><div id="rev-output" class="output-content"></div></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const mappings = [
+                { inputId: 'kp-input', outputId: 'kp-output' },
+                { inputId: 'ka-input', outputId: 'ka-output' },
+                { inputId: 'kr-input', outputId: 'kr-output' },
+                { inputId: 'vp-input', outputId: 'vp-output' },
+                { inputId: 'cr-input', outputId: 'cr-output' },
+                { inputId: 'ch-input', outputId: 'ch-output' },
+                { inputId: 'cs-input', outputId: 'cs-output' },
+                { inputId: 'cost-input', outputId: 'cost-output' },
+                { inputId: 'rev-input', outputId: 'rev-output' },
+            ];
+
+            mappings.forEach(map => {
+                const inputElement = document.getElementById(map.inputId);
+                const outputElement = document.getElementById(map.outputId);
+
+                if (inputElement && outputElement) {
+                    const updateOutput = () => {
+                        const text = inputElement.value;
+                        const lines = text.split('\n').filter(line => line.trim() !== '');
+                        const listItems = lines.map(line => `<li>${line}</li>`).join('');
+                        outputElement.innerHTML = `<ul>${listItems}</ul>`;
+                    };
+                    
+                    inputElement.addEventListener('input', updateOutput);
+                    updateOutput(); // Initial population in case of saved form data
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
+
